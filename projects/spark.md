@@ -8,7 +8,7 @@ How much of the path from model file to token can be built and measured on a lap
 
 ## Architecture
 
-<div class="diagram" aria-label="Inference pipeline"><span>GGUF weights</span> → <span>Tokenizer</span> → <span>Prefill</span> → <span>Recurrent + attention state</span> → <span>CUDA decode</span> → <span>Token</span></div>
+<figure><img src="/assets/images/projects/spark-pipeline.svg" alt="Model weights and prompt flow through loading, tokenization, prefill, stateful decoding and token output."><figcaption>SPARK's inference path, simplified from the repository architecture.</figcaption></figure>
 
 The native runtime implements a GGUF loader, byte BPE tokenizer, recurrent Gated DeltaNet, grouped-query attention and packed CUDA projections. Packed weights retain mixed Q4_K, Q5_K, Q6_K, Q8_0 and F32 storage. Prefill shares projections in 128-token chunks; decode supports specialized packed GEMV and bucketed CUDA Graph replay.
 
@@ -24,7 +24,7 @@ The repository reports the same Qwen3.5-0.8B Q4_K_M artifact, 512 prompt tokens,
 
 <div class="viz"><strong>Decode throughput</strong><p class="caption">Measured medians, tokens per second; longer is faster.</p><div class="barrow"><span>SPARK serial</span><span class="bar" style="width:41%"></span><strong>50.29</strong></div><div class="barrow"><span>SPARK tuned</span><span class="bar" style="width:91%"></span><strong>111.18</strong></div><div class="barrow"><span>llama.cpp</span><span class="bar" style="width:100%"></span><strong>121.65</strong></div></div>
 
-The repository reports matching generated IDs across its comparison and independent repeat. This is a correctness check for those workloads, not proof of universal equivalence. llama.cpp remains faster in this comparison.
+The repository reports that all 5,120 emitted token IDs matched llama.cpp across the main final comparison and its independent repeat. This is a correctness check for those workloads, not proof of universal equivalence. llama.cpp remains faster in this comparison.
 
 ## Limitations and next questions
 

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 190" role="img" aria-labelledby="title desc">
+<title id="title">SPARK inference pipeline</title><desc id="desc">Model weights and prompt enter the native loader and tokenizer; prefill initializes recurrent and attention state; decode produces tokens.</desc>
+<rect width="960" height="190" fill="#eef1ea"/>
+<g font-family="sans-serif" fill="#22362a" font-size="17" text-anchor="middle">
+<g fill="#faf9f6" stroke="#8ba092"><rect x="22" y="42" width="155" height="58"/><rect x="212" y="42" width="155" height="58"/><rect x="402" y="42" width="155" height="58"/><rect x="592" y="42" width="155" height="58"/><rect x="782" y="42" width="155" height="58"/></g>
+<text x="99" y="67">GGUF + prompt</text><text x="290" y="67">Loader + BPE</text><text x="480" y="67">Prefill</text><text x="670" y="67">State + decode</text><text x="860" y="67">Output token</text>
+<text x="99" y="89" font-size="12">packed model file</text><text x="290" y="89" font-size="12">native C++</text><text x="480" y="89" font-size="12">chunked projections</text><text x="670" y="89" font-size="12">CUDA kernels</text><text x="860" y="89" font-size="12">greedy or sampled</text>
+<path d="M177 71h35m155 0h35m155 0h35m155 0h35" fill="none" stroke="#345e4b" stroke-width="2"/>
+<text x="480" y="152" font-size="14" fill="#52665a">Conceptual overview based on the SPARK repository architecture.</text></g></svg>
