@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Build the static site with Python 3 and Pandoc 3.8+."""
-import datetime, html, json, re, shutil, subprocess, sys, email.utils
+import argparse, datetime, html, json, re, shutil, subprocess, sys, email.utils
 from pathlib import Path
 from xml.sax.saxutils import escape
 
@@ -50,6 +50,9 @@ def profile_icon(label, url, shape):
     return '<a class="profile-icon" href="'+E(url,quote=True)+'" aria-label="'+E(label,quote=True)+'" title="'+E(label,quote=True)+'"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+shape+'</svg></a>'
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--preview-example', action='store_true', help='Show the unpublished example article locally')
+    args = parser.parse_args()
     version = subprocess.run(['pandoc','--version'],capture_output=True,text=True,check=True).stdout.splitlines()[0]
     match = re.search(r'(\d+)\.(\d+)',version)
     if not match or tuple(map(int,match.groups())) < (3,8): raise SystemExit('Pandoc 3.8 or newer required')
@@ -60,8 +63,7 @@ def main():
     shutil.copytree(ROOT/'assets',OUT/'assets')
     for pdf in ('cv.pdf','resume.pdf'):
         if (ROOT/'cv'/pdf).exists(): shutil.copy2(ROOT/'cv'/pdf,OUT/pdf)
-    file_icon='<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v5h4M9 12h6M9 16h6"/>'
-    cvlinks = ('<a class="profile-link primary" href="/cv.pdf">CV</a>' if (OUT/'cv.pdf').exists() else '') + (profile_icon('Resume','/resume.pdf',file_icon) if (OUT/'resume.pdf').exists() else '')
+    cvlinks = '<a class="profile-link primary" href="/cv.pdf">CV</a>' if (OUT/'cv.pdf').exists() else ''
     icons = profile_icon('Email','mailto:'+profile['email'],'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/>')
     icons += profile_icon('GitHub',profile['github'],'<path d="M9 19c-4 1-4-2-5-2m10 4v-3c0-1 .2-1.6.8-2-3.5-.4-6-1.8-6-5a5 5 0 0 1 1.3-3.4 4.8 4.8 0 0 1 0-3s1-.3 3 1a10 10 0 0 1 5 0c2-1.3 3-1 3-1a5 5 0 0 1 0 3 5 5 0 0 1 1.2 3.4c0 3.2-2.5 4.6-6 5 .6.4.8 1 .8 2v3" transform="translate(-3 0)"/>')
     icons += profile_icon('LinkedIn',profile['linkedin'],'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 10v7M7 7v.1M11 17v-7m0 3c0-4 6-4 6 0v4"/>')
@@ -122,10 +124,13 @@ def main():
         page('writing/'+slug+'/index.html',title,desc,'<article class="article"><div class="meta">'+metadata+'</div><h1>'+E(title)+'</h1><p class="page-intro">'+E(desc)+'</p>'+coverhtml+toc+body+relatedhtml+'</article>','blog_post','article',structured)
         posts.append((date,title,desc,slug))
     posts.sort(reverse=True)
-    recent=''.join('<article class="paper"><div class="meta">'+E(d)+'</div><h3><a href="/writing/'+E(s)+'/">'+E(t)+'</a></h3><p>'+E(desc)+'</p></article>' for d,t,desc,s in posts[:3]) or '<p>Notes on systems, experiments and the questions behind the work are in preparation.</p>'
+    recent=''.join('<article class="paper"><div class="meta">'+E(d)+'</div><h3><a href="/writing/'+E(s)+'/">'+E(t)+'</a></h3><p>'+E(desc)+'</p></article>' for d,t,desc,s in posts[:3])
     page('index.html','About','AI systems, research and engineering notes.',home.replace('{{recent_writing}}',section('Writing',recent,'/writing/','All posts',id='writing')))
-    listing=''.join('<article class="paper"><div class="meta">'+E(d)+'</div><h2><a href="/writing/'+E(s)+'/">'+E(t)+'</a></h2><p>'+E(desc)+'</p></article>' for d,t,desc,s in posts) or '<p>Long-form notes are in preparation. Drafts will appear here when ready.</p>'
-    page('writing/index.html','Writing','Technical notes and investigations.','<div class="eyebrow">Technical notebook</div><h1>Writing</h1><p class="page-intro">Experiments, implementation notes and open questions.</p>'+listing,'blog')
+    listing=''.join('<article class="paper"><div class="meta">'+E(d)+'</div><h2><a href="/writing/'+E(s)+'/">'+E(t)+'</a></h2><p>'+E(desc)+'</p></article>' for d,t,desc,s in posts)
+    if args.preview_example:
+        page('writing/example/index.html','Example article','A local-only example.','<article class="article"><div class="meta">Local preview · example</div><h1>Example article</h1>'+markdown(ROOT/'blog/drafts/example.md')+'</article>','blog_post')
+        listing += '<article class="paper"><div class="meta">Local preview · example</div><h2><a href="/writing/example/">Example article</a></h2><p>An editable example of an article.</p></article>'
+    page('writing/index.html','Writing','Technical notes and investigations.','<h1>Writing</h1>'+listing,'blog')
     page('404.html','Page not found','Page not found.','<h1>Page not found</h1><p>That address doesn’t lead anywhere here. <a href="/">Return home</a>.</p>','404')
     urls=['/','/projects/','/research/','/writing/','/lab/','/personal/']+['/projects/'+p['slug']+'/' for p in ps if (ROOT/'projects'/(p['slug']+'.md')).exists()]+['/writing/'+p[3]+'/' for p in posts]
     write('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+BASE+u+'</loc></url>' for u in urls)+'</urlset>')
