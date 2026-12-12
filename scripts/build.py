@@ -31,6 +31,11 @@ def page(path, title, description, content, template='index', kind='website', st
     head += '<script type="application/ld+json">' + json.dumps({'@context':'https://schema.org','@type':'Person','name':'Harshad Karle','url':BASE,'sameAs':[data('profile')['github'],data('profile')['linkedin']]}) .replace('<','\\u003c') + '</script>'
     if structured: head += '<script type="application/ld+json">'+json.dumps(structured,ensure_ascii=False).replace('<','\\u003c')+'</script>'
     header = read('_partials/header.html').replace('{{navigation}}', read('_partials/navigation.html'))
+    active = '/' if path == 'index.html' else ('/'+path.split('/')[0]+'/' if '/' in path else '')
+    if active == '/':
+        header = header.replace('<nav aria-label="Main navigation"><a href="/">','<nav aria-label="Main navigation"><a href="/" aria-current="page">')
+    elif active:
+        header = header.replace('href="'+active+'">', 'href="'+active+'" aria-current="page">', 1)
     result = read(template + '_template.html')
     for k, v in {'head':head,'header':header,'footer':read('_partials/footer.html'),'content':content}.items(): result = result.replace('{{' + k + '}}', v)
     write(path, result)
@@ -38,8 +43,11 @@ def page(path, title, description, content, template='index', kind='website', st
 def projects(items):
     return ''.join('<article class="project"><div class="meta">' + E(p['category']) + '</div><div><h3><a href="' + E('/projects/'+p['slug']+'/' if (ROOT/'projects'/ (p['slug']+'.md')).exists() else p['url'], quote=True) + '">' + E(p['title']) + ' ↗</a></h3><p>' + E(p['summary']) + '</p></div></article>' for p in items)
 
-def section(title, body, link='', label='View all'):
-    return '<section class="section"><div class="section-head"><h2>' + E(title) + '</h2>' + ('<a href="' + link + '">' + E(label) + ' →</a>' if link else '') + '</div>' + body + '</section>'
+def section(title, body, link='', label='View all', id=''):
+    return '<section class="section"'+(' id="'+E(id,quote=True)+'"' if id else '')+'><div class="section-head"><h2>' + E(title) + '</h2>' + ('<a href="' + link + '">' + E(label) + '</a>' if link else '') + '</div>' + body + '</section>'
+
+def profile_icon(label, url, shape):
+    return '<a class="profile-icon" href="'+E(url,quote=True)+'" aria-label="'+E(label,quote=True)+'" title="'+E(label,quote=True)+'"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+shape+'</svg></a>'
 
 def main():
     version = subprocess.run(['pandoc','--version'],capture_output=True,text=True,check=True).stdout.splitlines()[0]
@@ -52,13 +60,20 @@ def main():
     shutil.copytree(ROOT/'assets',OUT/'assets')
     for pdf in ('cv.pdf','resume.pdf'):
         if (ROOT/'cv'/pdf).exists(): shutil.copy2(ROOT/'cv'/pdf,OUT/pdf)
-    cvlinks = ''.join(' <a href="/'+p+'">'+label+'</a>' for p,label in [('cv.pdf','CV'),('resume.pdf','Resume')] if (OUT/p).exists())
-    intro = '<div class="intro"><div><div class="eyebrow">Engineering · Research · Notes</div><h1>Harshad Karle</h1><p class="lede">I build AI systems and study what happens between a model and the hardware that runs it.</p><p>I’m an Electronics and Computer Engineering undergraduate at PICT, interested in inference, GPU computing, agentic systems and embedded intelligence. My work spans C++, CUDA, computer vision and multimodal research.</p><div class="links"><a href="'+profile['github']+'">GitHub ↗</a><a href="'+profile['linkedin']+'">LinkedIn ↗</a><a href="'+profile['x']+'">X ↗</a><a href="mailto:'+profile['email']+'">Email ↗</a>'+cvlinks+'</div></div><img class="portrait" src="/assets/images/profile/harshad.jpg" alt="Harshad Karle" width="180" height="210"></div>'
-    status = '<div class="status">' + ''.join('<div><div class="section-label">'+k+'</div><p>'+E(v)+'</p></div>' for k,v in data('interests').items() if isinstance(v,str)) + '</div>'
+    file_icon='<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v5h4M9 12h6M9 16h6"/>'
+    cvlinks = ('<a class="profile-link primary" href="/cv.pdf">CV</a>' if (OUT/'cv.pdf').exists() else '') + (profile_icon('Resume','/resume.pdf',file_icon) if (OUT/'resume.pdf').exists() else '')
+    icons = profile_icon('Email','mailto:'+profile['email'],'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/>')
+    icons += profile_icon('GitHub',profile['github'],'<path d="M9 19c-4 1-4-2-5-2m10 4v-3c0-1 .2-1.6.8-2-3.5-.4-6-1.8-6-5a5 5 0 0 1 1.3-3.4 4.8 4.8 0 0 1 0-3s1-.3 3 1a10 10 0 0 1 5 0c2-1.3 3-1 3-1a5 5 0 0 1 0 3 5 5 0 0 1 1.2 3.4c0 3.2-2.5 4.6-6 5 .6.4.8 1 .8 2v3" transform="translate(-3 0)"/>')
+    icons += profile_icon('LinkedIn',profile['linkedin'],'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 10v7M7 7v.1M11 17v-7m0 3c0-4 6-4 6 0v4"/>')
+    icons += profile_icon('X',profile['x'],'<path d="M5 4l14 16M19 4 5 20"/>')
+    intro = '<section class="intro" id="about"><img class="portrait" src="/assets/images/profile/harshad.jpg" alt="Harshad Karle" width="136" height="136"><div class="intro-text"><div><h1>Harshad Karle</h1><p class="role">AI systems and engineering</p><p class="affiliation">Pune Institute of Computer Technology</p></div><div class="profile-links">'+cvlinks+icons+'</div></div></section><div class="prose"><p>I work on AI systems, LLM inference, GPU computing and embedded intelligence, with an interest in how models run on hardware. My projects include <a href="/projects/spark/">SPARK</a>, a C++ and CUDA inference runtime for a laptop GPU, and <a href="/projects/groundwork/">Groundwork AI</a>, a multi-agent research system. I am also interested in computer vision, hardware–software integration and tools that make engineering systems easier to understand.</p><p>I am studying Electronics and Computer Engineering at PICT. I have worked at Forage AI and Thelios AI, and on multimodal semantic alignment research under Dr. Sheetal Sonawane. Outside engineering, I enjoy tabla, Hindustani classical music, history and reading.</p></div>'
+    status = '<dl class="status">' + ''.join('<dt>'+E(k)+'</dt><dd>'+E(v)+'</dd>' for k,v in data('interests').items() if isinstance(v,str)) + '<dd class="status-foot">Happy to talk about AI systems, GPU computing and research tools.</dd></dl>'
     researchshort = '<article class="paper"><div class="meta">Unpublished research · PICT</div><h3>Multimodal semantic alignment</h3><p>Research on aligning visual and textual representations, supervised by Dr. Sheetal Sonawane.</p></article>'
     timeline = '<ul class="timeline">'+''.join('<li><time>'+E(n['date'])+'</time><span>'+E(n['text'])+'</span></li>' for n in news)+'</ul>'
     experience = '<ul class="timeline">'+''.join('<li><time>'+E(x['date'])+'</time><span><strong>'+E(x['role'])+'</strong><br>'+E(x['place'])+'</span></li>' for x in data('experience'))+'</ul>'
-    home = intro+status+section('Selected projects',projects(ps[:3]),'/projects/')+section('Research',researchshort,'/research/')+section('Experience',experience)+'{{recent_writing}}'+section('News',timeline)+section('A little beyond engineering','<p>Outside engineering, I’m interested in tabla, Hindustani classical music, history and reading. I welcome conversations about AI systems, GPU computing and research tools.</p>','/personal/','More about me')
+    cards = '<div class="highlights">'+''.join('<a class="highlight" href="/projects/'+E(p['slug'])+'/"><div class="highlight-image"><img src="/assets/images/projects/'+E(p['slug'])+'-preview.svg" alt="" loading="lazy"></div><div class="highlight-body"><span class="highlight-kind">'+E(p['category'])+'</span><h3>'+E(p['title'])+'</h3><p>'+E(p.get('highlight',p['summary']))+'</p></div></a>' for p in ps[:3])+'</div>'
+    sidebar = '<aside class="quicklinks" aria-label="Quick links"><h2>Quick links</h2><ol>'+''.join('<li><a href="#'+anchor+'">'+label+'</a></li>' for anchor,label in [('about','About me'),('recent','Recent work'),('news','News'),('research','Research'),('writing','Writing'),('projects','Projects'),('misc','Misc')])+'</ol></aside>'
+    home = '<div class="home-layout"><div class="home-content">'+intro+section('Recent work',cards,id='recent')+status+section('News',timeline,id='news')+section('Research','<p class="section-lead">My research interests include multimodal learning, computer vision and the systems that make AI practical.</p>'+researchshort,'/research/','All research',id='research')+'{{recent_writing}}'+section('Projects',projects(ps),'/projects/','All projects',id='projects')+section('Misc','<p>Outside engineering, I enjoy tabla, Hindustani classical music, history and reading. I welcome conversations about AI systems and research.</p>','/personal/','Personal',id='misc')+'</div>'+sidebar+'</div>'
     page('projects/index.html','Projects','Selected engineering projects.','<div class="eyebrow">Selected work</div><h1>Projects</h1><p class="page-intro">Systems, tools and experiments across inference, research and hardware.</p>'+projects(ps),'projects')
     blocks = ''
     for r in research:
@@ -107,7 +122,7 @@ def main():
         posts.append((date,title,desc,slug))
     posts.sort(reverse=True)
     recent=''.join('<article class="paper"><div class="meta">'+E(d)+'</div><h3><a href="/writing/'+E(s)+'/">'+E(t)+'</a></h3><p>'+E(desc)+'</p></article>' for d,t,desc,s in posts[:3]) or '<p>Notes on systems, experiments and the questions behind the work are in preparation.</p>'
-    page('index.html','About','AI systems, research and engineering notes.',home.replace('{{recent_writing}}',section('Writing',recent,'/writing/')))
+    page('index.html','About','AI systems, research and engineering notes.',home.replace('{{recent_writing}}',section('Writing',recent,'/writing/','All posts',id='writing')))
     listing=''.join('<article class="paper"><div class="meta">'+E(d)+'</div><h2><a href="/writing/'+E(s)+'/">'+E(t)+'</a></h2><p>'+E(desc)+'</p></article>' for d,t,desc,s in posts) or '<p>Long-form notes are in preparation. Drafts will appear here when ready.</p>'
     page('writing/index.html','Writing','Technical notes and investigations.','<div class="eyebrow">Technical notebook</div><h1>Writing</h1><p class="page-intro">Experiments, implementation notes and open questions.</p>'+listing,'blog')
     page('404.html','Page not found','Page not found.','<h1>Page not found</h1><p>That address doesn’t lead anywhere here. <a href="/">Return home</a>.</p>','404')

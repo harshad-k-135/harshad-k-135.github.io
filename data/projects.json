@@ -4,6 +4,7 @@
     "title": "SPARK",
     "category": "GPU systems · C++ / CUDA",
     "summary": "A native inference runtime for Qwen3.5-0.8B, built to understand the path from model weights to generated tokens.",
+    "highlight": "A C++ and CUDA inference runtime for Qwen3.5 on a laptop GPU.",
     "url": "https://github.com/harshad-k-135/SPARK"
   },
   {
@@ -11,6 +12,7 @@
     "title": "Groundwork AI",
     "category": "Agentic systems · research",
     "summary": "A multi-agent workflow for research discovery, synthesis and citation-backed reporting.",
+    "highlight": "Research agents that retrieve, rank and synthesize papers.",
     "url": "https://github.com/harshad-k-135/groundwork_ai"
   },
   {
@@ -18,6 +20,7 @@
     "title": "ARIA",
     "category": "Embedded intelligence",
     "summary": "An agentic workflow for generating ESP32 firmware using hardware documentation and device state.",
+    "highlight": "An agentic workflow for ESP32 firmware using hardware documentation.",
     "url": "https://github.com/harshad-k-135/aria/tree/Ayush"
   },
   {
