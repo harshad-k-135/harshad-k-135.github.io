@@ -63,7 +63,7 @@ def main():
     shutil.copytree(ROOT/'assets',OUT/'assets')
     for pdf in ('cv.pdf','resume.pdf'):
         if (ROOT/'cv'/pdf).exists(): shutil.copy2(ROOT/'cv'/pdf,OUT/pdf)
-    cvlinks = '<a class="profile-link primary" href="/cv.pdf">CV</a>' if (OUT/'cv.pdf').exists() else ''
+    cvlinks = '<a class="profile-link primary" href="'+E(profile['cv'],quote=True)+'">CV</a>'
     icons = profile_icon('Email','mailto:'+profile['email'],'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/>')
     icons += profile_icon('GitHub',profile['github'],'<path d="M9 19c-4 1-4-2-5-2m10 4v-3c0-1 .2-1.6.8-2-3.5-.4-6-1.8-6-5a5 5 0 0 1 1.3-3.4 4.8 4.8 0 0 1 0-3s1-.3 3 1a10 10 0 0 1 5 0c2-1.3 3-1 3-1a5 5 0 0 1 0 3 5 5 0 0 1 1.2 3.4c0 3.2-2.5 4.6-6 5 .6.4.8 1 .8 2v3" transform="translate(-3 0)"/>')
     icons += profile_icon('LinkedIn',profile['linkedin'],'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 10v7M7 7v.1M11 17v-7m0 3c0-4 6-4 6 0v4"/>')
