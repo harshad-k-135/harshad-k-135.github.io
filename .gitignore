@@ -1,0 +1,7 @@
+_site/
+__pycache__/
+*.pyc
+cv/*.aux
+cv/*.log
+cv/*.out
+cv/*.pdf

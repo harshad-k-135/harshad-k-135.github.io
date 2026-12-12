@@ -1,0 +1,22 @@
+[
+  {
+    "title": "Multimodal semantic alignment",
+    "authors": "Harshad Karle; supervised by Dr. Sheetal Sonawane",
+    "status": "Unpublished research · September 2024–July 2026",
+    "abstract": "Research into multimodal representation learning and semantic alignment.",
+    "methodology": "The existing portfolio describes image and text representations using DenseNet201 and DistilBERT. Detailed experimental conditions are not yet available here.",
+    "links": []
+  },
+  {
+    "title": "Kmap Solver: A Web-Based Application for Expression Minimization and Gate Realization",
+    "authors": "See publisher record",
+    "status": "Published · IEEE ICEI 2026 (as reported by existing portfolio)",
+    "abstract": "A web-based application for expression minimization and gate realization.",
+    "links": [
+      {
+        "label": "IEEE Xplore",
+        "url": "https://ieeexplore.ieee.org/document/11447840"
+      }
+    ]
+  }
+]

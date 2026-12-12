@@ -1,0 +1,44 @@
+[
+  {
+    "slug": "spark",
+    "title": "SPARK",
+    "category": "GPU systems · C++ / CUDA",
+    "summary": "A native inference runtime for Qwen3.5-0.8B, built to understand the path from model weights to generated tokens.",
+    "url": "https://github.com/harshad-k-135/SPARK"
+  },
+  {
+    "slug": "groundwork",
+    "title": "Groundwork AI",
+    "category": "Agentic systems · research",
+    "summary": "A multi-agent workflow for research discovery, synthesis and citation-backed reporting.",
+    "url": "https://github.com/harshad-k-135/groundwork_ai"
+  },
+  {
+    "slug": "aria",
+    "title": "ARIA",
+    "category": "Embedded intelligence",
+    "summary": "An agentic workflow for generating ESP32 firmware using hardware documentation and device state.",
+    "url": "https://github.com/harshad-k-135/aria/tree/Ayush"
+  },
+  {
+    "slug": "edgeforge",
+    "title": "EdgeForge",
+    "category": "Edge inference",
+    "summary": "An exploration of hardware-aware model optimization and deployment.",
+    "url": "https://github.com/harshad-k-135/EdgeForge/tree/Ayush-Kulkarni"
+  },
+  {
+    "slug": "kmap",
+    "title": "K-Map Solver",
+    "category": "Digital logic",
+    "summary": "A browser tool for Boolean expression minimization and gate realization.",
+    "url": "https://kmapsolver.com/"
+  },
+  {
+    "slug": "mail",
+    "title": "Mail Generator",
+    "category": "Local language models",
+    "summary": "A local language model workflow for email generation with Gmail OAuth2 integration.",
+    "url": "https://github.com/harshad-k-135/mail_generator"
+  }
+]
