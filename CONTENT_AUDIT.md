@@ -19,7 +19,7 @@ Harshad Karle; B.E. Electronics and Computer Engineering at SCTR's Pune Institut
 
 ## Reference
 
-Inspected [homepage](https://beingamanforever.github.io/), [research](https://beingamanforever.github.io/research.html), [athletics](https://beingamanforever.github.io/athletics.html), and [source repository](https://github.com/beingamanforever/beingamanforever.github.io). The site uses compact typography, content-led navigation and substantial project context. The automated browser could not open the blog or CV URL; comprehensive review of individual articles, films and CV remains incomplete. Reference source was inspected, not copied; the separately licensed Geist font is attributed.
+Inspected [homepage](https://beingamanforever.github.io/), [research](https://beingamanforever.github.io/research.html), [athletics](https://beingamanforever.github.io/athletics.html), [C++ article](https://beingamanforever.github.io/blog/flavours-of-const-in-cpp), [interactive Fourier article](https://beingamanforever.github.io/blog/fourier-for-images), [film article](https://beingamanforever.github.io/blog/levelhead-film), [LevelHead research page](https://beingamanforever.github.io/LevelHead/), [one-page CV](https://beingamanforever.github.io/assets/resume/aman_behera_resume.pdf), and [source repository](https://github.com/beingamanforever/beingamanforever.github.io). Also reviewed its Markdown instructions and template/data/build organization. The site uses compact typography, content-led navigation and substantial project context. Its film page includes a transcript; its interactive article embeds a standalone explainer. Reference source was inspected, not copied; the separately licensed Geist font is attributed.
 
 ## Missing and unresolved
 
